@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nebula — визуалы для Minecraft</title>
+<meta name="description" content="Nebula: HUD, частицы и меню для Fabric 1.21.1. Серый по умолчанию, красится под себя.">
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Golos+Text:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--void:#050507;--graphite:#16161a;--raise:#232328;--mist:#d2d2d8;--dim:#8c8c94;--a:#d2d2d8;--b:#8c8c94;--line:#ffffff14;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--void);color:var(--mist);font-family:"Golos Text",system-ui,sans-serif;line-height:1.55;overflow-x:hidden}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.glow{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(60vw 40vw at 15% 10%,#1b153066,transparent 70%),radial-gradient(50vw 40vw at 90% 90%,#14141c99,transparent 70%)}
+main,header,footer{position:relative;z-index:1}
+h1,h2,h3{font-family:"Russo One","Golos Text",sans-serif;font-weight:400;line-height:1.05;letter-spacing:-.02em}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+nav{position:sticky;top:0;z-index:5;backdrop-filter:blur(14px);background:#050507b0;border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
+.logo{font-family:"Russo One";font-size:20px;letter-spacing:.04em;color:#fff;text-decoration:none;display:flex;align-items:center;gap:10px}
+.logo i{width:12px;height:12px;border-radius:50%;background:linear-gradient(135deg,var(--a),var(--b));box-shadow:0 0 14px var(--a)}
+nav ul{display:flex;gap:26px;list-style:none;padding:0}
+nav a{color:var(--dim);text-decoration:none;font-size:14px;transition:color .2s}
+nav a:hover{color:#fff}
+.hero{min-height:92vh;display:grid;place-content:center;text-align:center;padding:80px 0}
+.tag{display:inline-block;font-size:13px;color:var(--dim);border:1px solid var(--line);border-radius:99px;padding:6px 16px;margin-bottom:28px;background:#ffffff08}
+.hero h1{font-size:clamp(44px,9vw,104px);color:#fff}
+.hero h1 span{background:linear-gradient(135deg,var(--a),var(--b));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{font-size:clamp(16px,2vw,20px);color:var(--dim);max-width:520px;margin:24px auto 0}
+.btns{display:flex;gap:12px;justify-content:center;margin-top:40px;flex-wrap:wrap}
+.btn{font:600 15px "Golos Text";padding:14px 28px;border-radius:10px;text-decoration:none;border:1px solid var(--line);color:var(--mist);background:var(--raise);transition:transform .15s,border-color .2s}
+.btn:hover{transform:translateY(-2px);border-color:var(--a)}
+.btn.main{background:linear-gradient(135deg,var(--a),var(--b));color:#050507;border:0}
+section{padding:96px 0}
+.eyebrow{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-bottom:14px}
+h2{font-size:clamp(30px,5vw,52px);color:#fff}
+.lead{color:var(--dim);max-width:560px;margin-top:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin-top:48px}
+.card{background:var(--graphite);border:1px solid var(--line);border-radius:14px;padding:26px;transition:border-color .25s,transform .25s;position:relative;overflow:hidden}
+.card:hover{border-color:#ffffff30;transform:translateY(-3px)}
+.card:before{content:"";position:absolute;left:0;top:26px;height:28px;width:3px;border-radius:2px;background:var(--a)}
+.card h3{font-size:19px;color:#fff;margin-bottom:8px}
+.card p{color:var(--dim);font-size:15px}
+/* menu */
+.menuwrap{display:grid;grid-template-columns:1fr 1.15fr;gap:56px;align-items:center}
+.key{display:inline-block;margin-top:28px;padding:10px 22px;border-radius:7px;background:var(--raise);border:1px solid #3a3a42;border-bottom-width:5px;font:600 16px "Golos Text";animation:press 2.6s infinite}
+@keyframes press{0%,70%,100%{transform:none;border-bottom-width:5px}78%,88%{transform:translateY(3px);border-bottom-width:2px}}
+.menu{display:grid;grid-template-columns:110px 1fr;background:#16161aee;border:1px solid #ffffff22;border-radius:14px;padding:14px;box-shadow:0 30px 80px #000a}
+.menu aside{background:#0006;border-radius:10px;padding:12px;display:grid;align-content:start;gap:4px}
+.menu aside b{font:400 17px "Russo One";color:var(--a);margin-bottom:10px}
+.menu aside span{font-size:13px;padding:7px 10px;border-radius:6px;color:var(--dim)}
+.menu aside .act{background:#ffffff14;color:#fff;box-shadow:inset 3px 0 var(--a)}
+.menu main{padding:2px 6px 2px 16px}
+.menu h4{font:400 17px "Russo One";color:var(--a);margin:4px 0 14px}
+.tg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tg button{all:unset;cursor:pointer;display:flex;align-items:center;gap:10px;padding:10px;font-size:13px;border-radius:8px;background:#ffffff0f;border:1px solid #ffffff14;position:relative;transition:background .25s}
+.tg button.on{background:#ffffff1c}
+.tg button.on:before{content:"";position:absolute;left:0;top:25%;height:50%;width:3px;border-radius:2px;background:var(--a)}
+.pl{width:30px;height:16px;border-radius:9px;background:#ffffff33;position:relative;flex:none;transition:background .25s}
+.pl:after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:transform .25s}
+.on .pl{background:linear-gradient(90deg,var(--a),var(--b))}.on .pl:after{transform:translateX(14px)}
+.sw{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.sw button{all:unset;cursor:pointer;width:22px;height:22px;border-radius:50%;outline:2px solid transparent;outline-offset:3px;transition:transform .2s,outline-color .2s}
+.sw button:hover{transform:scale(1.2)}
+.sw button.cur{outline-color:#fff;transform:scale(1.2)}
+.hint{font-size:13px;color:var(--dim);margin-top:16px}
+/* particles */
+.pbox{position:relative;margin-top:44px;height:340px;border-radius:16px;border:1px solid var(--line);overflow:hidden;background:linear-gradient(#0b0b12,#08080c)}
+.pbox canvas{position:absolute;inset:0;width:100%;height:100%}
+.tabs{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:6px;background:#16161ae0;border:1px solid #ffffff22;padding:5px;border-radius:10px;z-index:2}
+.tabs button{all:unset;cursor:pointer;padding:8px 18px;font-size:14px;border-radius:7px;color:var(--dim);transition:all .2s}
+.tabs button.cur{background:#ffffff18;color:#fff}
+.pcap{position:absolute;left:0;right:0;top:44%;text-align:center;font:400 clamp(34px,7vw,64px) "Russo One";color:#fff;transform:translateY(-50%);pointer-events:none;mix-blend-mode:overlay;opacity:.9}
+/* prices */
+.prices{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-top:48px}
+.price{background:var(--graphite);border:1px solid var(--line);border-radius:14px;padding:28px 24px;display:flex;flex-direction:column;transition:border-color .25s,transform .25s}
+.price:hover{border-color:#ffffff30;transform:translateY(-3px)}
+.price.top{border-color:var(--a);box-shadow:0 0 40px -18px var(--a)}
+.price small{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.price strong{font:400 44px "Russo One";color:#fff;margin:14px 0 4px;letter-spacing:-.02em}
+.price strong span{font-size:24px;color:var(--dim);margin-left:4px}
+.price p{color:var(--dim);font-size:14px;margin-bottom:24px;flex:1}
+.price .btn{text-align:center;padding:12px 20px;font-size:14px}
+.badge{align-self:flex-start;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#050507;background:linear-gradient(135deg,var(--a),var(--b));border-radius:99px;padding:3px 10px;margin-bottom:12px}
+/* buy */
+.pay{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.pay span{font-size:14px;padding:8px 16px;border-radius:99px;border:1px solid var(--line);background:#ffffff08;color:var(--mist)}
+.modal{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:20px;background:#000c;backdrop-filter:blur(6px)}
+.modal.open{display:flex}
+.mbox{width:100%;max-width:420px;background:var(--graphite);border:1px solid #ffffff22;border-radius:16px;padding:30px;position:relative;box-shadow:0 30px 80px #000}
+.mbox h3{font-size:24px;color:#fff}
+.mbox .mp{font:400 17px "Russo One";color:var(--a);margin:10px 0 18px}
+.mbox p{color:var(--dim);font-size:14px}
+.mbox .btns{flex-direction:column;margin-top:22px;gap:10px}
+.mbox .btn{text-align:center}
+.mx{all:unset;cursor:pointer;position:absolute;right:16px;top:14px;font-size:26px;color:var(--dim);line-height:1}
+.mx:hover{color:#fff}
+.mnote{margin-top:18px;font-size:13px;color:var(--dim)}
+/* account */
+.navr{display:flex;align-items:center;gap:10px}
+.auth-tabs{display:flex;gap:6px;background:#0006;border-radius:10px;padding:4px;margin:18px 0 6px}
+.auth-tabs button{all:unset;cursor:pointer;flex:1;text-align:center;padding:9px;font-size:14px;border-radius:7px;color:var(--dim)}
+.auth-tabs button.cur{background:#ffffff18;color:#fff}
+.fld{display:block;margin-top:14px;font-size:13px;color:var(--dim)}
+.fld input{display:block;width:100%;margin-top:6px;padding:12px 14px;border-radius:9px;border:1px solid #ffffff22;background:#0008;color:#fff;font:400 15px "Golos Text",sans-serif;outline:none;transition:border-color .2s}
+.fld input:focus{border-color:var(--a)}
+.err{min-height:20px;margin-top:12px;font-size:13px;color:#ff7b8a}
+.mbox form .btn{width:100%;cursor:pointer;margin-top:8px}
+.prow{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px}
+.prow span{color:var(--dim)}.prow b{font-weight:600;color:#fff;text-align:right;word-break:break-all}
+.ok{color:#7cffb2!important}.warn{color:#ffd166!important}
+.warnbox{margin-top:14px;padding:12px 14px;border-radius:9px;background:#ffd16614;border:1px solid #ffd16644;font-size:13px;color:#ffd166}
+.warnbox button{all:unset;cursor:pointer;text-decoration:underline;margin-left:6px}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:30;background:var(--graphite);border:1px solid #ffffff30;border-radius:10px;padding:12px 20px;font-size:14px;color:#fff;box-shadow:0 10px 40px #000a}
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:48px;counter-reset:s}
+.step{border-top:1px solid #ffffff22;padding-top:20px}
+.step:before{counter-increment:s;content:"0" counter(s);font:400 14px "Russo One";color:var(--a);display:block;margin-bottom:10px}
+.step h3{font-size:18px;color:#fff;margin-bottom:6px}
+.step p{color:var(--dim);font-size:15px}
+.cta{text-align:center;padding:120px 0}
+.cta h2{font-size:clamp(34px,6vw,64px)}
+footer{border-top:1px solid var(--line);padding:32px 0;color:var(--dim);font-size:13px}
+footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.rv{opacity:0;transform:translateY(24px);transition:opacity .7s,transform .7s}
+.rv.in{opacity:1;transform:none}
+@media(max-width:820px){.menuwrap{grid-template-columns:1fr;gap:36px}nav ul{display:none}}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.key{animation:none}}
+</style></head>
+<body>
+<canvas id="bg"></canvas><div class="glow"></div>
+
+<nav><div class="wrap"><a class="logo" href="#top"><i></i>NEBULA</a>
+<ul><li><a href="#features">Модули</a></li><li><a href="#menu">Меню</a></li><li><a href="#particles">Частицы</a></li><li><a href="#prices">Цены</a></li><li><a href="#install">Установка</a></li></ul>
+<div class="navr"><a class="btn" id="navAuth" style="padding:8px 18px;font-size:14px" href="#" >Войти</a><a class="btn main" style="padding:8px 18px;font-size:14px" href="#prices">Купить</a></div></div></nav>
+
+<header class="hero" id="top"><div class="wrap">
+<span class="tag">Fabric 1.21.1</span>
+<h1>Свой HUD.<br><span>Свой Minecraft.</span></h1>
+<p>Визуальный мод: HUD, частицы и меню. Серый и без свечения по умолчанию, красишь под себя.</p>
+<div class="btns"><a class="btn main" href="#prices">Купить</a><a class="btn" href="#menu">Посмотреть меню</a></div>
+</div></header>
+
+<main>
+<section id="features"><div class="wrap">
+<p class="eyebrow rv">Модули</p><h2 class="rv">Только то, что видно.</h2>
+<p class="lead rv">Шесть визуальных модулей. Включил нужные, остальное не мешает.</p>
+<div class="grid">
+<div class="card rv"><h3>Target ESP</h3><p>Подсветка цели, чтобы не терять её из виду.</p></div>
+<div class="card rv"><h3>Zoom</h3><p>Приближение по клавише. Отпустил, и всё как было.</p></div>
+<div class="card rv"><h3>Keystrokes</h3><p>Нажатия клавиш и мыши прямо на экране.</p></div>
+<div class="card rv"><h3>Target HUD</h3><p>Здоровье и состояние цели в аккуратной панели.</p></div>
+<div class="card rv"><h3>Snow</h3><p>Падающий снег поверх игры. Только для вида.</p></div>
+<div class="card rv"><h3>Hotbar</h3><p>Свой хотбар вместо ванильного, в цвет темы.</p></div>
+</div></div></section>
+
+<section id="menu"><div class="wrap menuwrap">
+<div><p class="eyebrow rv">Меню</p><h2 class="rv">Right Shift.<br>Всё там.</h2>
+<p class="lead rv">Нажал в игре, включил что нужно, закрыл. Попробуй справа: модули переключаются, цвета меняются.</p>
+<span class="key rv">Right Shift</span></div>
+<div class="rv"><div class="menu"><aside><b>Nebula</b><span>Render</span><span class="act">HUD</span><span>Настройки</span></aside>
+<main><h4>HUD</h4><div class="tg" id="tg"></div>
+<div class="sw" id="sw"></div><p class="hint">Кликай по цветам и модулям.</p></main></div></div>
+</div></section>
+
+<section id="particles"><div class="wrap">
+<p class="eyebrow rv">Частицы</p><h2 class="rv">Видно только тебе.</h2>
+<p class="lead rv">Четыре набора частиц. Сервер о них не знает.</p>
+<div class="pbox rv"><canvas id="pc"></canvas><div class="pcap" id="pcap">Сакура</div>
+<div class="tabs" id="tabs"></div></div>
+</div></section>
+
+<section id="prices"><div class="wrap">
+<p class="eyebrow rv">Цены</p><h2 class="rv">Выбери срок.</h2>
+<p class="lead rv">Все модули входят в любой тариф. Разница только в сроке.</p>
+<div class="prices">
+<div class="price rv"><small>День</small><strong>100<span>₽</span></strong><p>Попробовать на один день.</p><a class="btn" href="#" data-plan="День" data-price="100">Купить</a></div>
+<div class="price rv"><small>Неделя</small><strong>200<span>₽</span></strong><p>Семь дней доступа.</p><a class="btn" href="#" data-plan="Неделя" data-price="200">Купить</a></div>
+<div class="price rv"><small>Год</small><strong>400<span>₽</span></strong><p>Целый год доступа.</p><a class="btn" href="#" data-plan="Год" data-price="400">Купить</a></div>
+<div class="price top rv"><span class="badge">Выгодно</span><small>Навсегда</small><strong>500<span>₽</span></strong><p>Один платёж, доступ без срока.</p><a class="btn main" href="#" data-plan="Навсегда" data-price="500">Купить</a></div>
+</div></div></section>
+
+<section style="padding-top:0" id="buy"><div class="wrap">
+<p class="eyebrow rv">Как купить</p><h2 class="rv">Просто и без регистраций.</h2>
+<div class="steps">
+<div class="step rv"><h3>Выбери тариф</h3><p>Нажми «Купить» на нужной карточке.</p></div>
+<div class="step rv"><h3>Напиши нам</h3><p>Откроется чат с готовым сообщением. Нажми «Отправить».</p></div>
+<div class="step rv"><h3>Оплати и получи</h3><p>Оплачиваешь удобным способом и получаешь клиент.</p></div>
+</div>
+<p class="eyebrow rv" style="margin-top:44px">Способы оплаты</p>
+<div class="pay rv" id="pay"></div>
+</div></section>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="mbox">
+<button class="mx" id="mx" aria-label="Закрыть">×</button>
+<h3>Покупка Nebula</h3><div class="mp" id="mplan"></div>
+<p>Оплата через FunPay. После оплаты напиши нам, и мы выдадим клиент.</p>
+<div class="btns"><a class="btn main" id="mfp" target="_blank" rel="noopener">Оплатить на FunPay</a><a class="btn" id="mtg" target="_blank" rel="noopener">Написать в Telegram</a></div>
+<p class="mnote">Способы оплаты:</p><div class="pay" id="mm" style="margin-top:10px"></div>
+</div></div>
+
+<div class="modal" id="authModal" role="dialog" aria-modal="true"><div class="mbox">
+<button class="mx" data-close aria-label="Закрыть">×</button>
+<h3 id="authTitle">Вход</h3>
+<div class="auth-tabs" id="authTabs"><button type="button" class="cur" data-mode="login">Вход</button><button type="button" data-mode="register">Регистрация</button></div>
+<form id="authForm" novalidate>
+<label class="fld">Почта<input type="email" id="aEmail" autocomplete="email" required placeholder="you@mail.com"></label>
+<label class="fld">Пароль<input type="password" id="aPass" autocomplete="current-password" required minlength="8" placeholder="Не короче 8 символов"></label>
+<div class="err" id="aErr" role="alert"></div>
+<button class="btn main" id="aSubmit" type="submit">Войти</button>
+</form></div></div>
+
+<div class="modal" id="profModal" role="dialog" aria-modal="true"><div class="mbox">
+<button class="mx" data-close aria-label="Закрыть">×</button>
+<h3>Профиль</h3>
+<div style="margin-top:14px">
+<div class="prow"><span>Почта</span><b id="pEmail"></b></div>
+<div class="prow"><span>Регистрация</span><b id="pCreated"></b></div>
+<div class="prow"><span>Тариф</span><b id="pPlan"></b></div>
+</div>
+<div class="btns"><button class="btn main" id="pDl" type="button" style="cursor:pointer">Скачать лаунчер (Windows)</button>
+<a class="btn" href="#prices" data-close>Купить тариф</a>
+<button class="btn" id="pOut" type="button" style="cursor:pointer">Выйти</button></div>
+<p class="mnote" id="pNote">Лаунчер доступен после входа. Тариф выдаётся после оплаты.</p>
+</div></div>
+
+<section id="install"><div class="wrap">
+<p class="eyebrow rv">Установка</p><h2 class="rv">Три шага.</h2>
+<div class="steps">
+<div class="step rv"><h3>Fabric</h3><p>Поставь Fabric Loader для Minecraft 1.21.1.</p></div>
+<div class="step rv"><h3>Лаунчер</h3><p>Зарегистрируйся, зайди в профиль и скачай лаунчер Nebula.</p></div>
+<div class="step rv"><h3>Играй</h3><p>Зайди в игру и нажми Right Shift.</p></div>
+</div></div></section>
+
+<section class="cta"><div class="wrap">
+<h2 class="rv">Nebula</h2>
+<p class="lead rv" style="margin:16px auto 0">Fabric 1.21.1. В игре жми Right Shift.</p>
+<div class="btns rv"><a class="btn main" href="#prices">Купить от 100 ₽</a></div>
+</div></section>
+</main>
+
+<footer><div class="wrap"><span>© Nebula</span><span>Не связано с Mojang и Microsoft.</span></div></footer>
+
+<script>
+const $=s=>document.querySelector(s),root=document.documentElement;
+const TH=[['#d2d2d8','#8c8c94'],['#e6e6ea','#9a9aa2'],['#a974ff','#6c8bff'],['#5cd6ff','#7c9cff'],['#4df0a0','#4dd6f0'],['#ff6fa8','#ffa06f'],['#ff8a4c','#ff4f8b'],['#3b82f6','#06d6c4'],['#ff2bd6','#00f0ff'],['#ffc857','#ff9f43'],['#ff4d5e','#ff8a5b'],['#ffa8e8','#a8c8ff']];
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+// тема
+const sw=$('#sw');
+TH.forEach((t,i)=>{const b=document.createElement('button');b.style.background=`linear-gradient(135deg,${t[0]},${t[1]})`;b.setAttribute('aria-label','Тема '+(i+1));b.onclick=()=>setTheme(i);sw.appendChild(b)});
+function setTheme(i){root.style.setProperty('--a',TH[i][0]);root.style.setProperty('--b',TH[i][1]);[...sw.children].forEach((b,k)=>b.classList.toggle('cur',k===i));try{localStorage.setItem('nb-theme',i)}catch(e){}}
+let saved=0;try{saved=+localStorage.getItem('nb-theme')||0}catch(e){}setTheme(saved);
+// переключатели
+const MODS=['Target ESP','Zoom','Keystrokes','Target HUD','Snow','Hotbar'],tg=$('#tg');
+MODS.forEach((m,i)=>{const b=document.createElement('button');b.className=i%2===0?'on':'';b.innerHTML=`<span class="pl"></span>${m}`;b.onclick=()=>b.classList.toggle('on');tg.appendChild(b)});
+// фон со звёздами
+const bg=$('#bg'),bx=bg.getContext('2d');let W,H;const stars=Array.from({length:150},()=>({x:Math.random(),y:Math.random(),z:Math.random()}));
+function rs(){const d=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;bg.width=W*d;bg.height=H*d;bx.setTransform(d,0,0,d,0,0)}
+addEventListener('resize',rs);rs();
+function drawBg(t){bx.clearRect(0,0,W,H);for(const s of stars){s.x-=.00008*(1.2-s.z);if(s.x<0)s.x=1;bx.fillStyle=`rgba(225,228,255,${.12+.45*s.z*(.6+.4*Math.sin(t/700+s.y*20))})`;bx.fillRect(s.x*W,s.y*H,1+s.z*1.4,1+s.z*1.4)}if(!reduce)requestAnimationFrame(drawBg)}
+requestAnimationFrame(drawBg);
+// частицы
+const PT=['Сакура','Снег','Угли','Магия'],pc=$('#pc'),px=pc.getContext('2d'),tabs=$('#tabs');let PW,PH,ps=[],kind=0,last=performance.now();
+PT.forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{kind=i;ps=[];$('#pcap').textContent=n;[...tabs.children].forEach((x,k)=>x.classList.toggle('cur',k===i))};tabs.appendChild(b)});
+tabs.children[0].classList.add('cur');
+function prs(){const d=Math.min(2,devicePixelRatio||1);PW=pc.clientWidth;PH=pc.clientHeight;pc.width=PW*d;pc.height=PH*d;px.setTransform(d,0,0,d,0,0)}
+new ResizeObserver(prs).observe(pc);prs();
+function loop(now){const dt=Math.min(.1,(now-last)/1e3);last=now;const k=kind;px.clearRect(0,0,PW,PH);
+const n=k===1?3:2;for(let i=0;i<n;i++)ps.push({x:Math.random()*PW,y:k===2?PH+10:-10,vx:(Math.random()-.5)*30*(k===0?3:1),vy:k===2?-(40+Math.random()*80):40+Math.random()*(k===0?60:90),r:Math.random()*3+1.5,p:Math.random()*6});
+ps=ps.filter(p=>p.y>-30&&p.y<PH+30);const T=now/1000;
+for(const p of ps){p.x+=(p.vx+Math.sin(T*2+p.p)*(k===0?30:12))*dt;p.y+=p.vy*dt;
+if(k===0){px.fillStyle='#ffb7d5';px.beginPath();px.ellipse(p.x,p.y,p.r*1.6,p.r*.9,T+p.p,0,6.3);px.fill()}
+else if(k===1){px.fillStyle='#eef2ff';px.fillRect(p.x,p.y,p.r,p.r)}
+else if(k===2){px.fillStyle=p.r>3?'#ffd166':'#ff8a4c';px.fillRect(p.x,p.y,p.r*.8,p.r*.8)}
+else{px.fillStyle='#b88cff';px.save();px.translate(p.x,p.y);px.rotate(T+p.p);px.fillRect(-p.r,-.5,p.r*2,1.3);px.fillRect(-.5,-p.r,1.3,p.r*2);px.restore()}}
+if(!reduce)requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+// покупка. ПОМЕНЯЙ ЭТИ СТРОКИ НА СВОИ
+const SHOP={tg:'falestttt',fp:'https://funpay.com/users/15779732/',methods:['FunPay']};
+const modal=$('#modal');let plan=null;
+const chips=SHOP.methods.map(m=>`<span>${m}</span>`).join('');
+$('#pay').innerHTML=chips;$('#mm').innerHTML=chips;
+document.querySelectorAll('[data-plan]').forEach(b=>b.onclick=e=>{e.preventDefault();plan={n:b.dataset.plan,p:b.dataset.price};
+$('#mplan').textContent=plan.n+' — '+plan.p+' ₽';
+const msg=`Привет! Хочу купить Nebula: ${plan.n} за ${plan.p} ₽`+(ME?`. Почта аккаунта: ${ME.email}`:'');
+$('#mtg').href=`https://t.me/${SHOP.tg}?text=${encodeURIComponent(msg)}`;$('#mfp').href=SHOP.fp;
+modal.classList.add('open')});
+const closeM=()=>modal.classList.remove('open');
+$('#mx').onclick=closeM;modal.onclick=e=>{if(e.target===modal)closeM()};
+addEventListener('keydown',e=>{if(e.key==='Escape')closeAll()});
+// аккаунт (Supabase, прямые запросы без внешних библиотек): адрес проекта и публичный (publishable) ключ
+const SB={url:'https://dzjxxkrcqxsrkqxwccbr.supabase.co',key:'sb_publishable_OA8yBbRMYTiEe-bJoLX6Tw_ofj55Ykv',bucket:'launcher',file:'Nebula.exe'};
+let ME=null,mode='login',SES=null;
+try{SES=JSON.parse(localStorage.getItem('nb-ses')||'null')}catch(e){}
+const saveSes=x=>{SES=x;try{x?localStorage.setItem('nb-ses',JSON.stringify(x)):localStorage.removeItem('nb-ses')}catch(e){}};
+const toast=t=>{const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),4200)};
+const openM=el=>el.classList.add('open'),closeAll=()=>document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));
+document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',closeAll));
+document.querySelectorAll('.modal').forEach(m=>m.addEventListener('mousedown',e=>{if(e.target===m)closeAll()}));
+function setMode(m){mode=m;$('#authTitle').textContent=m==='login'?'Вход':'Регистрация';$('#aSubmit').textContent=m==='login'?'Войти':'Создать аккаунт';$('#aPass').autocomplete=m==='login'?'current-password':'new-password';$('#aErr').textContent='';[...$('#authTabs').children].forEach(b=>b.classList.toggle('cur',b.dataset.mode===m))}
+$('#authTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.mode)});
+const errText=m=>{m=(m||'').toLowerCase();
+if(m.includes('invalid login'))return'Неверная почта или пароль.';
+if(m.includes('already registered')||m.includes('already been registered')||m.includes('user_already_exists'))return'Аккаунт с такой почтой уже есть. Войдите.';
+if(m.includes('password'))return'Пароль: не короче 8 символов.';
+if(m.includes('valid email')||m.includes('invalid email')||m.includes('email address')||m.includes('validation_failed'))return'Введите корректную почту.';
+if(m.includes('rate limit')||m.includes('too many')||m.includes('over_'))return'Слишком много попыток. Подождите немного.';
+if(m.includes('not confirmed'))return'Почта не подтверждена: отключите Confirm email в настройках Supabase.';
+if(m.includes('failed to fetch')||m.includes('networkerror'))return'Нет связи с Supabase. Проверьте интернет или отключите VPN/блокировщик.';
+return'Ошибка: '+m};
+async function call(path,{method='POST',body,token}={}){
+const h={apikey:SB.key};if(body)h['Content-Type']='application/json';if(token)h.Authorization='Bearer '+token;
+try{const r=await fetch(SB.url+path,{method,headers:h,body:body?JSON.stringify(body):undefined});let j=null;try{j=await r.json()}catch(e){}return{ok:r.ok,j}}
+catch(e){return{ok:false,j:{msg:String(e.message||e)}}}}
+const errOf=j=>j&&(j.msg||j.message||j.error_description||j.error_code||j.error)||'неизвестная ошибка';
+const toSes=j=>({access_token:j.access_token,refresh_token:j.refresh_token,expires_at:Math.floor(Date.now()/1000)+(j.expires_in||3600),user:j.user});
+async function token(){if(!SES)return null;
+if(SES.expires_at-60>Date.now()/1000)return SES.access_token;
+const r=await call('/auth/v1/token?grant_type=refresh_token',{body:{refresh_token:SES.refresh_token}});
+if(r.ok&&r.j.access_token){saveSes(toSes(r.j));return SES.access_token}
+if(r.j&&!String(r.j.msg||'').toLowerCase().includes('fetch'))saveSes(null);return null}
+function renderMe(){$('#navAuth').textContent=ME?'Профиль':'Войти'}
+async function loadMe(){if(!SES){ME=null;renderMe();return}
+const user=SES.user;let plan=null,until=null;
+const t=await token();
+if(t){const r=await call('/rest/v1/profiles?select=plan,plan_until&id=eq.'+encodeURIComponent(user.id),{method:'GET',token:t});
+if(r.ok&&Array.isArray(r.j)&&r.j[0]){plan=r.j[0].plan;until=r.j[0].plan_until}}
+const ut=until?new Date(until).getTime():null;
+ME={email:user.email,created:user.created_at,plan,until:ut,active:!!plan&&(ut===null||ut>Date.now())};renderMe()}
+function fillProfile(){const u=ME;$('#pEmail').textContent=u.email;$('#pCreated').textContent=new Date(u.created).toLocaleDateString('ru-RU');
+const p=$('#pPlan');if(!u.plan){p.textContent='Нет';p.className=''}else{const d=u.until?new Date(u.until).toLocaleDateString('ru-RU'):null;p.textContent=u.plan+(d?' до '+d:'')+(u.active?'':' (истёк)');p.className=u.active?'ok':'warn'}}
+function openProfile(){fillProfile();closeAll();openM($('#profModal'))}
+$('#navAuth').addEventListener('click',e=>{e.preventDefault();if(ME)openProfile();else{closeAll();setMode('login');openM($('#authModal'));setTimeout(()=>$('#aEmail').focus(),50)}});
+$('#authForm').addEventListener('submit',async e=>{e.preventDefault();const err=$('#aErr'),btn=$('#aSubmit');err.textContent='';
+const email=$('#aEmail').value.trim(),password=$('#aPass').value;
+if(!email){err.textContent='Введите почту.';return}
+if(password.length<8){err.textContent='Пароль: не короче 8 символов.';return}
+btn.disabled=true;
+const r=mode==='login'?await call('/auth/v1/token?grant_type=password',{body:{email,password}}):await call('/auth/v1/signup',{body:{email,password}});
+btn.disabled=false;
+if(!r.ok){err.textContent=errText(errOf(r.j));return}
+if(!r.j.access_token){err.textContent='Supabase просит подтвердить почту: отключите Confirm email (Authentication → Sign In / Providers → Email).';return}
+saveSes(toSes(r.j));await loadMe();$('#aPass').value='';openProfile();if(mode==='register')toast('Аккаунт создан')});
+$('#pOut').addEventListener('click',async()=>{const t=SES&&SES.access_token;if(t)call('/auth/v1/logout',{token:t});saveSes(null);ME=null;renderMe();closeAll();toast('Вы вышли из аккаунта')});
+$('#pDl').addEventListener('click',async()=>{if(!ME)return;const b=$('#pDl');b.disabled=true;
+const t=await token();
+const r=t?await call('/storage/v1/object/sign/'+SB.bucket+'/'+SB.file,{body:{expiresIn:120},token:t}):{ok:false,j:{}};b.disabled=false;
+const u=r.ok&&r.j&&(r.j.signedURL||r.j.signedUrl);
+if(!u){toast(t?'Не удалось получить файл. Проверьте, что Nebula.exe загружен в bucket launcher.':'Сессия истекла: войдите снова.');if(!t){saveSes(null);ME=null;renderMe();closeAll()}return}
+const a=document.createElement('a');a.href=SB.url+'/storage/v1'+u+(u.includes('?')?'&':'?')+'download='+encodeURIComponent(SB.file);a.download=SB.file;document.body.appendChild(a);a.click();a.remove()});
+if(SES)loadMe();
+// появление
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});
+document.querySelectorAll('.rv').forEach(e=>io.observe(e));
+</script>
+</body></html>
